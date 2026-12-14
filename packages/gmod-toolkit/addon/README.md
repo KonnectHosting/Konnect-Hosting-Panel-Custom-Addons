@@ -1,4 +1,4 @@
-# GMod Toolkit 1.6.0
+# GMod Toolkit 1.7.0
 
 One self-contained addon for Addon Manager 2.0.1, Panel 1.15.1 and PHP 8.2/8.3.
 Install the public package-folder URL in the manager's Install addon dialog.
@@ -76,8 +76,10 @@ FastDL is hosted on the **Panel** at
 `https://YOUR-PANEL/fastdl/<random-per-server-token>/`. The addon uses existing
 Wings APIs to create a private asset snapshot through the Panel's existing queue.
 The completed preview shows added/changed/removed files before publication.
-Publishing compresses the exact approved snapshot into `.bz2` files, retains raw
-fallbacks and switches the public generation only when every file succeeds.
+Publishing compresses raw assets into `.bz2` files and reuses validated precompressed
+assets. It retains raw fallbacks and switches the public generation only when
+every file succeeds. Opening the base URL shows publication status; **Test a
+published file** checks a specific compressed download.
 Later live source edits do not change an already-approved snapshot. To publish
 new bytes, create another preview. URL rotation and revocation are built in.
 
@@ -95,16 +97,23 @@ fastdl/
   resource/fonts/
 ```
 
-Upload extracted files using Files or SFTP, preserving game-relative names.
+Upload raw assets or precompressed `asset.bz2` files using Files or SFTP, preserving
+game-relative names. For example, `fastdl/maps/rp_example.bsp.bz2` publishes
+`maps/rp_example.bsp.bz2` plus the raw `maps/rp_example.bsp` fallback.
 For example, `fastdl/maps/rp_example.bsp` becomes `maps/rp_example.bsp` under
 your public download URL. Folder preparation is idempotent and does not overwrite
 uploads. Game assets under `garrysmod/` are never scanned, moved or copied by
 FastDL. Files inside `addons/` or archives are not unpacked or published.
-Do not precompress files; the addon creates `.bz2` copies when publishing.
+Compressed uploads are streamed through bounded bzip2 validation during preview;
+corrupt/truncated streams, trailing data and multiple streams are rejected. The
+inner asset path must pass the same allowlist: `.lua.bz2`, `.cfg.bz2`, `.gma.bz2`
+and other private/unsupported files remain excluded. Keep either the raw or
+compressed source for each asset; conflicting duplicate paths produce an error.
+Workshop packaging uses the validated raw asset, never a `.bz2` member.
 The UI links directly to `fastdl/` and to the server.cfg folder.
 
 When updating from an older version, existing publications and their URLs remain
-available. Unfinished previews from the previous source location are retired;
+available. Unfinished previews from older source/asset formats are retired;
 create a fresh preview using the dedicated `fastdl/` folder. Private Workshop
 backups are preserved.
 
@@ -180,10 +189,11 @@ Private state is retained in `storage/app/gmod-toolkit` on disable/delete.
 Removing the addon reconstructs its routes/frontend through the manager; no
 separate service remains. Re-enabling may resume retained valid publications.
 Existing queue/status polling and queue retries provide recovery; duplicate/stale queue steps
-are ignored. Each step handles one directory or one asset. Limits: 128 MiB/file,
-2 GiB raw/server, 5000 files, 20,000 inspected entries, 4 MiB directory responses,
+are ignored. Each step handles one directory or one asset. Limits: 500 MiB per uploaded file and per expanded asset,
+2 GiB total uploaded and 2 GiB expanded assets per server, 5000 files, 20,000 inspected entries, 4 MiB directory responses,
 one hour per preparation/publication, and 15 minutes to approve a finished
-preview. A 1 GiB free-space reserve protects the Panel. Compression has independent CPU/memory/time limits. Expired private
+preview. A 1 GiB free-space reserve protects the Panel. Transfer and bzip2 validation are separate queue steps, each below the existing
+60-second manager worker timeout. Compression has independent CPU/memory/time limits. Expired private
 previews are cleaned automatically. Previous publications survive failed builds.
 
 This is a native Panel frontend package using the manager's panel-v1 profile.

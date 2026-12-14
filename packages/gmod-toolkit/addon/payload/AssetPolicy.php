@@ -10,7 +10,7 @@ final class AssetPolicy
         'models' => ['mdl', 'vvd', 'vtx', 'phy', 'ani'], 'sound' => ['wav', 'mp3', 'ogg'],
         'particles' => ['pcf'], 'resource' => ['ttf', 'otf'],
     ];
-    public const MAX_FILE = 134217728;
+    public const MAX_FILE = 524288000;
     public const MAX_TOTAL = 2147483648;
     public const MAX_FILES = 5000;
 
@@ -23,6 +23,12 @@ final class AssetPolicy
                 || preg_match('/(?:^|[_.-])(?:secret|password|passwd|token|credential|config|backup|private)(?:[_.-]|$)/i', $part)) { return false; }
         }
         return in_array(strtolower(pathinfo($path, PATHINFO_EXTENSION)), self::TYPES[$parts[0]], true);
+    }
+
+    public static function upload(string $path): ?string
+    {
+        $original = str_ends_with(strtolower($path), '.bz2') ? substr($path, 0, -4) : $path;
+        return self::path($original) ? $original : null;
     }
 
     public static function ordinary(array $row, bool $directory = false): bool

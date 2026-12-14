@@ -42,6 +42,7 @@ const preview = {
 };
 const state = {
     phase: '',
+    emptyPreview: false,
     polls: 0,
     saved: false,
     selection: '',
@@ -272,8 +273,14 @@ const server = http.createServer(async (request, response) => {
         send({
             fastdl: {
                 url: state.url,
+                testUrl: state.url ? state.url + 'maps/test.bsp.bz2' : null,
                 files: state.url ? 2 : 0,
-                preview: state.phase === 'preview' && !running ? preview : null,
+                preview:
+                    state.phase === 'preview' && !running
+                        ? state.emptyPreview
+                            ? { ...preview, files: 0, bytes: 0, added: [], resources: [] }
+                            : preview
+                        : null,
                 addon:
                     state.phase === 'addon' && !running
                         ? {
@@ -493,11 +500,45 @@ const server = http.createServer(async (request, response) => {
             ),
             '/server/demo/files#/fastdl'
         );
+        assert(await evaluate('document.body.textContent.includes("500 MiB per uploaded and expanded file")'));
+        assert(await evaluate('document.body.textContent.includes("maps/rp_example.bsp.bz2 is supported")'));
+        state.emptyPreview = true;
         await click('Preview uploaded assets');
+        await waitFor('document.body.textContent.includes("No supported assets were found")');
+        assert(
+            await evaluate(
+                '[...document.querySelectorAll("button")].find(e=>e.textContent.trim()==="Publish FastDL downloads").disabled'
+            )
+        );
+        results.push('compressed-asset instructions, 500 MiB limit and empty-preview publication blocked');
+        state.emptyPreview = false;
+        await click('Refresh asset preview');
         await waitFor(
             '[...document.querySelectorAll("button")].some(e=>e.textContent.trim()==="Publish FastDL downloads"&&!e.disabled)'
         );
         results.push('dedicated-folder preparation and asynchronous asset preview');
+        await click('Publish FastDL downloads');
+        await waitFor(
+            '[...document.querySelectorAll("input")].some(e=>e.getAttribute("aria-label")==="FastDL download URL")'
+        );
+        assert.equal(
+            await evaluate(
+                '[...document.querySelectorAll("a")].find(e=>e.textContent.includes("Check download URL")).getAttribute("href")'
+            ),
+            state.url
+        );
+        assert.equal(
+            await evaluate(
+                '[...document.querySelectorAll("a")].find(e=>e.textContent.includes("Test a published file")).getAttribute("href")'
+            ),
+            state.url + 'maps/test.bsp.bz2'
+        );
+        await screenshot('fastdl-published-desktop.png');
+        results.push('published base-URL status and individual compressed-file test links');
+        await click('Preview uploaded assets');
+        await waitFor(
+            '[...document.querySelectorAll("button")].some(e=>e.textContent.trim()==="Publish FastDL downloads"&&!e.disabled)'
+        );
         await evaluate('document.querySelector("input[value=workshop]").click()');
         await waitFor('!!document.querySelector("#addon-name")');
         await value('#addon-name', 'My custom assets');

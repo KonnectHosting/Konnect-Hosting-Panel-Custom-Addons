@@ -48,7 +48,7 @@ def asset(entry, target=None, seed=0):
     digest = hashlib.sha256()
     crc, length = 0, 0
     with opened(entry['object']) as source:
-        if os.fstat(source.fileno()).st_size != entry['bytes'] or not 0 < entry['bytes'] <= 128 * 1024 ** 2:
+        if os.fstat(source.fileno()).st_size != entry['bytes'] or not 0 < entry['bytes'] <= 500 * 1024 ** 2:
             raise ValueError('Snapshot size changed')
         while chunk := source.read(1024 * 1024):
             length += len(chunk)

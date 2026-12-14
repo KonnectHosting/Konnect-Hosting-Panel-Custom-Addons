@@ -82,6 +82,11 @@ specs = [
     ('public-fastdl', 'routes/base.php', 'use Pterodactyl\\Http\\Middleware\\RequireTwoFactorAuthentication;\n',
      """
 // Only approved immutable asset snapshots are publicly downloadable.
+Route::get('/fastdl/{token}', [\\Pterodactyl\\Addons\\GmodToolkit\\DownloadController::class, 'index'])
+    ->where('token', '[a-f0-9]{64}')
+    ->withoutMiddleware(['auth.session', RequireTwoFactorAuthentication::class])
+    ->middleware(\\Pterodactyl\\Addons\\GmodToolkit\\Enabled::class)
+    ->name('gmod-toolkit.fastdl.status');
 Route::get('/fastdl/{token}/{path}', \\Pterodactyl\\Addons\\GmodToolkit\\DownloadController::class)
     ->where('token', '[a-f0-9]{64}')->where('path', '.+')
     ->withoutMiddleware(['auth.session', RequireTwoFactorAuthentication::class])
@@ -99,7 +104,7 @@ for name, target, find, addition in specs:
                     'replace': 'patches/' + after.name, 'beforeSha256': digest(before), 'afterSha256': digest(after)})
 
 manifest = {
-    'manifestVersion': 1, 'id': 'gmod.toolkit', 'name': 'GMod Toolkit', 'version': '1.6.0',
+    'manifestVersion': 1, 'id': 'gmod.toolkit', 'name': 'GMod Toolkit', 'version': '1.7.0',
     'description': 'Workshop, Panel-hosted FastDL and private static backdoor scans using existing Wings and queue services.',
     'compatibility': {'manager': '=2.0.1', 'php': '>=8.2 <9.0', 'panel': '=1.15.1'},
     'dependencies': [], 'incompatible': [], 'files': files, 'patches': patches,

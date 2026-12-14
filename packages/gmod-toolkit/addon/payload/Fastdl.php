@@ -14,7 +14,7 @@ use Symfony\Component\Process\Process;
 
 class Fastdl
 {
-    public const VERSION = '1.6.0';
+    public const VERSION = '1.7.0';
     private Closure $enqueue;
 
     public function __construct(private State $state, private AssetSource $source, private Access $access, ?Closure $enqueue = null)
@@ -70,7 +70,7 @@ class Fastdl
         }
         $addon = $job && $job['status'] === 'addon-ready' && $job['actor'] === $actor && $job['expires'] >= time()
             ? ['id' => $job['id'], 'name' => $job['package']['metadata']['title'], 'filename' => $job['package']['filename'], 'bytes' => $job['package']['bytes'], 'expires' => $job['expires']] : null;
-        return ['url' => $r['token'] ? $this->url($r['token']) : null, 'files' => count($r['manifest']), 'addon' => $addon,
+        return ['url' => $r['token'] ? $this->url($r['token']) : null, 'testUrl' => $r['token'] && $r['manifest'] ? $this->assetUrl($r['token'], array_key_first($r['manifest'])) : null, 'files' => count($r['manifest']), 'addon' => $addon,
             'preview' => $preview, 'job' => $job ? ['status' => $job['status'], 'phase' => $job['phase'], 'message' => $job['message'],
                 'completed' => $job['cursor'], 'total' => count($job['entries']),
                 'inspected' => $job['visited'], 'pendingDirectories' => count($job['dirs']),
@@ -100,8 +100,8 @@ class Fastdl
             if (isset($r['job']['snapshot']) && $r['job']['snapshot'] !== $r['generation']) { $this->state->removeDirectory($r['job']['snapshot']); }
             $id = bin2hex(random_bytes(32));
             $r['job'] = ['id' => $id, 'server' => $server->id, 'actor' => $actor, 'status' => 'running', 'phase' => 'scan',
-                'sourceRoot' => AssetSource::ROOT,
-                'dirs' => [''], 'entries' => [], 'manifest' => [], 'bytes' => 0, 'visited' => 0, 'skipped' => 0, 'cursor' => 0,
+                'sourceRoot' => AssetSource::ROOT, 'format' => 2,
+                'dirs' => [''], 'entries' => [], 'targets' => [], 'manifest' => [], 'sourceBytes' => 0, 'bytes' => 0, 'visited' => 0, 'skipped' => 0, 'cursor' => 0,
                 'sequence' => 0, 'attempts' => 0, 'updated' => time(), 'progressed' => time(), 'expires' => time() + 3600, 'revision' => $r['revision'],
                 'message' => '', 'snapshot' => 'fastdl-snapshot-' . $server->uuid . '-' . $id];
             $this->state->directory($r['job']['snapshot']);
@@ -117,7 +117,8 @@ class Fastdl
         $job = $this->state->locked($this->key($server->uuid), function () use ($server, $actor, $preview) {
             $r = $this->record($server->uuid); $job = $r['job'] ?? [];
             abort_unless(($job['status'] ?? null) === 'preview-ready' && $job['id'] === $preview && $job['actor'] === $actor
-                && ($job['sourceRoot'] ?? null) === AssetSource::ROOT && $job['expires'] >= time() && $job['revision'] === $r['revision'], 409, 'Preview expired, changed, or belongs to another user.');
+                && ($job['sourceRoot'] ?? null) === AssetSource::ROOT && ($job['format'] ?? 0) === 2 && $job['expires'] >= time() && $job['revision'] === $r['revision'], 409, 'Preview expired, changed, or belongs to another user.');
+            if (!$job['manifest']) { throw new RuntimeException('No supported assets were found. Upload raw assets or asset.bz2 files into /fastdl, then preview again before publishing.'); }
             if (!is_executable('/usr/bin/python3') || !is_file(__DIR__ . '/compress.py')) { throw new RuntimeException('The Panel\'s Python 3 runtime is unavailable.'); }
             $job['status'] = 'running'; $job['phase'] = 'compress'; $job['cursor'] = 0; $job['updated'] = time(); $job['progressed'] = time(); $job['expires'] = time() + 3600;
             ++$job['sequence']; $job['attempts'] = 0; $r['job'] = $job;
@@ -133,7 +134,7 @@ class Fastdl
         $job = $this->state->locked($this->key($server->uuid), function () use ($server, $actor, $preview, $input) {
             $r = $this->record($server->uuid); $job = $r['job'] ?? [];
             abort_unless(($job['status'] ?? null) === 'preview-ready' && $job['id'] === $preview && $job['actor'] === $actor
-                && ($job['sourceRoot'] ?? null) === AssetSource::ROOT && $job['expires'] >= time() && $job['revision'] === $r['revision'], 409, 'Preview expired, changed, or belongs to another user.');
+                && ($job['sourceRoot'] ?? null) === AssetSource::ROOT && ($job['format'] ?? 0) === 2 && $job['expires'] >= time() && $job['revision'] === $r['revision'], 409, 'Preview expired, changed, or belongs to another user.');
             $this->space($job['snapshot'], $job['bytes'] + 8388608);
             (new AddonPackage($this->state))->start($job, $input);
             $job['status'] = 'running'; $job['updated'] = time(); $job['progressed'] = time(); $job['expires'] = time() + 3600;
@@ -187,12 +188,14 @@ class Fastdl
             if (($job['id'] ?? null) !== ($payload['job'] ?? null) || ($job['sequence'] ?? null) !== ($payload['sequence'] ?? null) || ($job['status'] ?? '') !== 'running') { return; }
             try {
                 if ($job['actor'] !== $actor->id || $job['server'] !== $server->id || $job['revision'] !== $r['revision']) { throw new RuntimeException('FastDL operation was replaced.'); }
+                if (($job['format'] ?? 0) !== 2) { throw new RuntimeException('FastDL asset handling changed. Create a fresh preview. Existing downloads are retained.'); }
                 if (($job['sourceRoot'] ?? null) !== AssetSource::ROOT) { throw new RuntimeException('The upload location changed to /fastdl. Create a new preview from that folder.'); }
                 $this->access->checkUser($actor, $server, $job['phase'] === 'compress' || str_starts_with($job['phase'], 'addon-')); $server->validateCurrentState();
                 if (++$job['attempts'] > 3 || $job['expires'] < time()) { throw new RuntimeException('FastDL operation expired or exceeded its retry limit. Preview again.'); }
                 $job['updated'] = time(); $r['job'] = $job; $this->state->write($this->key($server->uuid), $r);
                 if ($job['phase'] === 'scan') { $this->scan($server, $job); }
                 elseif ($job['phase'] === 'copy') { $this->copy($server, $job); }
+                elseif ($job['phase'] === 'normalize') { $this->normalize($job); }
                 elseif ($job['phase'] === 'compress') { $this->compress($job); }
                 elseif (str_starts_with($job['phase'], 'addon-')) {
                     $this->space($job['snapshot'], $job['phase'] === 'addon-write' ? $job['package']['entries'][$job['cursor']]['bytes'] + 1048576 : 8388608);
@@ -232,17 +235,21 @@ class Fastdl
             if (AssetPolicy::ordinary($row, true) && strlen($relative) <= 220 && count(explode('/', $relative)) < 15
                 && ($directory === '' ? isset(AssetPolicy::TYPES[$name]) : true)) {
                 $job['dirs'][] = $relative;
-            } elseif (AssetPolicy::ordinary($row) && AssetPolicy::path($relative)) {
+            } elseif (AssetPolicy::ordinary($row) && AssetPolicy::upload($relative) !== null) {
                 $size = $row['size'] ?? -1;
-                if (!is_int($size) || $size < 0 || $size > AssetPolicy::MAX_FILE || $job['bytes'] + $size > AssetPolicy::MAX_TOTAL || count($job['entries']) >= AssetPolicy::MAX_FILES) {
-                    throw new RuntimeException('FastDL quota exceeded: 128 MiB/file, 2 GiB/server, 5000 files.');
+                if (!is_int($size) || $size < 0 || $size > AssetPolicy::MAX_FILE || ($job['sourceBytes'] ?? $job['bytes']) + $size > AssetPolicy::MAX_TOTAL || count($job['entries']) >= AssetPolicy::MAX_FILES) {
+                    throw new RuntimeException('FastDL quota exceeded: 500 MiB/file, 2 GiB/server, 5000 files.');
                 }
-                $job['entries'][$relative] = ['bytes' => $size, 'modified' => $row['modified'] ?? null]; $job['bytes'] += $size;
+                $logical = AssetPolicy::upload($relative);
+                if (isset($job['targets'][$logical])) { throw new RuntimeException('Duplicate asset: keep either ' . $logical . ' or its .bz2 copy in /fastdl, then preview again.'); }
+                $job['targets'][$logical] = true;
+                $job['entries'][$relative] = ['bytes' => $size, 'modified' => $row['modified'] ?? null];
+                $job['sourceBytes'] = ($job['sourceBytes'] ?? $job['bytes']) + $size;
             } else { ++$job['skipped']; }
         }
         if (!$job['dirs']) {
             ksort($job['entries']);
-            $this->space($job['snapshot'], $job['bytes'] * 2);
+            $this->space($job['snapshot'], ($job['sourceBytes'] ?? $job['bytes']) * 2);
             $job['phase'] = 'copy';
         }
     }
@@ -256,10 +263,45 @@ class Fastdl
             $partial = $this->state->object($job['snapshot'], $object . '.part');
             if (is_file($partial)) { unlink($partial); }
             $info = $this->source->copy($server, $path, $job['entries'][$path], $partial);
+            $logical = AssetPolicy::upload($path);
+            if ($logical !== $path) {
+                // Download and expansion are separate queue steps, each bounded
+                // below the existing manager worker's 60-second timeout.
+                $object = hash('sha256', $logical);
+                rename($partial, $this->state->object($job['snapshot'], $object . '.bz2'));
+                $job['pending'] = ['path' => $logical, 'object' => $object, 'compressed' => $info];
+                $job['phase'] = 'normalize';
+                return;
+            }
             rename($partial, $this->state->object($job['snapshot'], $object));
-            $job['manifest'][$path] = $info; ++$job['cursor'];
+            $this->accept($job, $path, $info);
         }
         if ($job['cursor'] === count($names)) { $job['status'] = 'preview-ready'; $job['expires'] = time() + 900; }
+    }
+
+    private function accept(array &$job, string $path, array $info): void
+    {
+        if ($job['bytes'] + $info['bytes'] > AssetPolicy::MAX_TOTAL) { throw new RuntimeException('Expanded assets exceed the 2 GiB server publication limit.'); }
+        $job['bytes'] += $info['bytes']; $job['manifest'][$path] = $info; ++$job['cursor'];
+    }
+
+    private function normalize(array &$job): void
+    {
+        $pending = $job['pending']; $object = $pending['object'];
+        $this->space($job['snapshot'], AssetPolicy::MAX_FILE);
+        $source = $this->state->object($job['snapshot'], $object . '.bz2');
+        $partial = $this->state->object($job['snapshot'], $object . '.part');
+        if (is_file($partial)) { unlink($partial); }
+        $process = new Process(['/usr/bin/python3', '-I', __DIR__ . '/unpack.py', $source, $partial]);
+        $process->setTimeout(52); $process->run();
+        if (!$process->isSuccessful() || strlen($process->getOutput()) > 4096) { throw new RuntimeException('Invalid .bz2 asset, expanded file exceeds 500 MiB, or validation timed out. The previous publication is retained.'); }
+        $result = json_decode($process->getOutput(), true, 8, JSON_THROW_ON_ERROR);
+        if ($result['compressedSha256'] !== $pending['compressed']['sha256'] || $result['compressedBytes'] !== $pending['compressed']['bytes']) { throw new RuntimeException('Private compressed snapshot changed. Preview again.'); }
+        rename($partial, $this->state->object($job['snapshot'], $object));
+        $this->accept($job, $pending['path'], ['bytes' => $result['bytes'], 'sha256' => $result['sha256'], 'object' => $object,
+            'compressed' => ['bytes' => $result['compressedBytes'], 'sha256' => $result['compressedSha256']]]);
+        unset($job['pending']); $job['phase'] = 'copy';
+        if ($job['cursor'] === count($job['entries'])) { $job['status'] = 'preview-ready'; $job['expires'] = time() + 900; }
     }
 
     private function compress(array &$job): void
@@ -270,10 +312,17 @@ class Fastdl
             $this->space($job['snapshot'], $file['bytes'] + 1048576);
             $raw = $this->state->object($job['snapshot'], $file['object']);
             if (hash_file('sha256', $raw) !== $file['sha256']) { throw new RuntimeException('Private snapshot changed. Preview again.'); }
+            if (isset($file['compressed'])) {
+                $compressed = $this->state->object($job['snapshot'], $file['object'] . '.bz2');
+                if (!is_file($compressed) || is_link($compressed) || filesize($compressed) !== $file['compressed']['bytes'] || hash_file('sha256', $compressed) !== $file['compressed']['sha256']) { throw new RuntimeException('Private compressed snapshot changed. Preview again.'); }
+                ++$job['cursor'];
+                if ($job['cursor'] === count($names)) { $job['phase'] = 'commit'; }
+                return;
+            }
             $partial = $this->state->object($job['snapshot'], $file['object'] . '.part');
             if (is_file($partial)) { unlink($partial); }
             $process = new Process(['/usr/bin/python3', '-I', __DIR__ . '/compress.py', $raw, $partial]);
-            $process->setTimeout(30); $process->disableOutput(); $process->run();
+            $process->setTimeout(52); $process->disableOutput(); $process->run();
             if (!$process->isSuccessful()) { throw new RuntimeException('Panel bzip2 compression failed or timed out.'); }
             rename($partial, $this->state->object($job['snapshot'], $file['object'] . '.bz2'));
             ++$job['cursor'];
@@ -300,6 +349,8 @@ class Fastdl
         if (!$job) { return; }
         if (in_array($job['status'], ['running', 'preview-ready', 'addon-ready'], true) && ($job['sourceRoot'] ?? null) !== AssetSource::ROOT) {
             $this->fail(['uuid' => $uuid, 'job' => $job['id'], 'sequence' => $job['sequence']], 'FastDL now uses /fastdl. Upload assets there and create a new preview. Existing published downloads are retained.');
+        } elseif (in_array($job['status'], ['running', 'preview-ready', 'addon-ready'], true) && ($job['format'] ?? 0) !== 2) {
+            $this->fail(['uuid' => $uuid, 'job' => $job['id'], 'sequence' => $job['sequence']], 'FastDL asset handling changed. Create a fresh preview. Existing downloads are retained.');
         } elseif (in_array($job['status'], ['running', 'preview-ready', 'addon-ready'], true) && $job['expires'] < time()) {
             $this->fail(['uuid' => $uuid, 'job' => $job['id'], 'sequence' => $job['sequence']], $job['status'] === 'running'
                 ? 'FastDL timed out. The host should check the existing Panel queue worker before you retry.' : 'Preview expired.');
@@ -316,18 +367,37 @@ class Fastdl
         }
     }
 
-    public function download(string $token, string $path): array
+    private function assetUrl(string $token, string $path): string
+    {
+        return $this->url($token) . implode('/', array_map('rawurlencode', explode('/', $path))) . '.bz2';
+    }
+
+    public function publication(string $token): array
+    {
+        $r = $this->publicState($token);
+        return ['url' => $this->url($token), 'files' => count($r['manifest']),
+            'testUrl' => $r['manifest'] ? $this->assetUrl($token, array_key_first($r['manifest'])) : null];
+    }
+
+    private function publicState(string $token): array
     {
         abort_unless(preg_match('/^[a-f0-9]{64}$/D', $token), 404);
-        $compressed = str_ends_with($path, '.bz2'); $original = $compressed ? substr($path, 0, -4) : $path;
-        abort_unless(AssetPolicy::path($original), 404);
         $index = $this->state->read('fastdl-token-' . $token);
         abort_unless(isset($index['uuid'], $index['server']), 404);
         $server = Server::find($index['server']);
         abort_unless($server && $server->uuid === $index['uuid'] && $this->access->eligible($server), 404);
         try { $server->validateCurrentState(); } catch (\Throwable) { abort(404); }
         $r = $this->record($server->uuid);
-        abort_unless($r['token'] === $token && $r['generation'] && isset($r['manifest'][$original]), 404);
+        abort_unless($r['token'] === $token && $r['generation'], 404);
+        return $r;
+    }
+    public function download(string $token, string $path): array
+    {
+        abort_unless(preg_match('/^[a-f0-9]{64}$/D', $token), 404);
+        $compressed = str_ends_with($path, '.bz2'); $original = $compressed ? substr($path, 0, -4) : $path;
+        abort_unless(AssetPolicy::path($original), 404);
+        $r = $this->publicState($token);
+        abort_unless(isset($r['manifest'][$original]), 404);
         $file = $r['manifest'][$original];
         $local = $this->state->object($r['generation'], $file['object'] . ($compressed ? '.bz2' : ''));
         abort_unless(is_file($local) && !is_link($local), 404);

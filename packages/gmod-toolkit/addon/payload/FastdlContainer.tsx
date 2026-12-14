@@ -19,6 +19,7 @@ interface DownloadPreview {
 interface Status {
     fastdl: {
         url?: string | null;
+        testUrl?: string | null;
         files?: number;
         preview?: DownloadPreview | null;
         addon?: { id: string; name: string; filename: string; bytes: number; expires: number } | null;
@@ -57,9 +58,13 @@ export default () => {
         else if (job?.status === 'complete' && url)
             setNotice('FastDL downloads are published. Copy the settings into server.cfg to use them.');
         else if (job?.status === 'preview-ready' && preview?.preview)
-            setNotice('Your asset preview is ready. Review the files and choose a download method.');
+            setNotice(
+                preview.files
+                    ? 'Your asset preview is ready. Review the files and choose a download method.'
+                    : 'No supported assets found. Check the upload folder and file types below.'
+            );
         else if (job?.status === 'failed') setNotice('');
-    }, [job?.status, addon?.id, preview?.preview, url, setNotice]);
+    }, [job?.status, addon?.id, preview?.preview, preview?.files, url, setNotice]);
     const config = url ? `sv_downloadurl "${url}"\nsv_allowdownload 1\nsv_allowupload 0` : '';
     const copyValue = (value: string, label: string) => {
         if (copy(value)) setNotice(`${label} copied.`);
@@ -72,6 +77,8 @@ export default () => {
             : `${
                   phase === 'copy'
                       ? 'Preparing asset preview'
+                      : phase === 'normalize'
+                      ? 'Validating compressed asset'
                       : phase === 'compress'
                       ? 'Compressing FastDL files'
                       : phase === 'addon-index'
@@ -121,8 +128,11 @@ export default () => {
                         className={code}
                     >{`fastdl/\n  maps/             .bsp .nav .ain\n  materials/        .vmt .vtf\n  models/           .mdl .vvd .vtx .phy .ani\n  sound/            .wav .mp3 .ogg\n  particles/        .pcf\n  resource/fonts/   .ttf .otf (FastDL only)`}</pre>
                     <p className={'mt-3'}>
-                        Upload extracted files using Files or SFTP. Compression is automatic. Lua, configs, secrets,
-                        archives and symbolic links are excluded. Limits: 5000 files, 2 GiB total, 128 MiB per file.
+                        Upload raw assets or precompressed asset.bz2 files using Files or SFTP. For example,
+                        maps/rp_example.bsp.bz2 is supported. Raw files are compressed automatically; valid .bz2 uploads
+                        are reused. Limits: 5000 assets, 2 GiB total, 500 MiB per uploaded and expanded file. Lua,
+                        configs, secrets, addon archives and symbolic links are excluded even when compressed. Keep one
+                        raw or .bz2 copy of each asset.
                     </p>
                     <p className={'mt-2'}>
                         The game still needs its installed assets at their normal paths. This upload folder contains the
@@ -199,8 +209,9 @@ export default () => {
                         </div>
                         {preview.files === 0 && (
                             <p className={'text-sm text-neutral-300 mt-3'}>
-                                No supported assets were found. Open fastdl/, upload your files into the folders above,
-                                then refresh this preview.
+                                No supported assets were found. Upload maps/example.bsp or maps/example.bsp.bz2 inside
+                                /home/container/fastdl/, then refresh this preview. Each uploaded and expanded file must
+                                be at most 500 MiB.
                             </p>
                         )}
                         <details className={'mt-4 text-sm'}>
@@ -266,7 +277,7 @@ export default () => {
                         <Can action={['file.read', 'file.read-content', 'file.create', 'file.update']}>
                             <button
                                 className={button}
-                                disabled={working || !preview}
+                                disabled={working || !preview?.files}
                                 onClick={() =>
                                     run(async () => {
                                         await http.post(`${base}/fastdl/publish`, { preview: preview!.preview });
@@ -354,6 +365,12 @@ export default () => {
                     >
                         Uploading or publishing files does not enable FastDL. You must set sv_downloadurl in server.cfg.
                     </div>
+                    {!!url && !status?.fastdl.files && (
+                        <p role={'alert'} className={'mt-4 text-yellow-200 text-sm'}>
+                            This URL has no published files. Complete Preview uploaded assets and Publish FastDL
+                            downloads before using it.
+                        </p>
+                    )}
                     {url ? (
                         <>
                             <label className={'block text-sm mt-4'}>
@@ -366,6 +383,31 @@ export default () => {
                                     onFocus={(event) => event.target.select()}
                                 />
                             </label>
+                            <p className={'text-sm text-neutral-300 mb-3'}>
+                                This is the base URL for sv_downloadurl. Players request individual paths such as
+                                maps/example.bsp.bz2 beneath it.{' '}
+                                <a
+                                    className={'underline text-blue-300'}
+                                    href={url}
+                                    target={'_blank'}
+                                    rel={'noreferrer'}
+                                >
+                                    Check download URL ↗
+                                </a>
+                                {status?.fastdl.testUrl && (
+                                    <>
+                                        {' · '}
+                                        <a
+                                            className={'underline text-blue-300'}
+                                            href={status.fastdl.testUrl}
+                                            target={'_blank'}
+                                            rel={'noreferrer'}
+                                        >
+                                            Test a published file ↗
+                                        </a>
+                                    </>
+                                )}
+                            </p>
                             <p className={'text-sm text-neutral-300'}>
                                 Add these settings to /garrysmod/cfg/server.cfg, keeping the trailing slash:
                             </p>

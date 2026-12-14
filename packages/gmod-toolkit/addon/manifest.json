@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "gmod.toolkit",
   "name": "GMod Toolkit",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Workshop, Panel-hosted FastDL and private static backdoor scans using existing Wings and queue services.",
   "compatibility": {
     "manager": "=2.0.1",
@@ -35,37 +35,37 @@
     {
       "source": "payload/AssetPolicy.php",
       "target": "app/Addons/GmodToolkit/AssetPolicy.php",
-      "sha256": "20805f0b8bfadbcbece23943a5463c9c080f82b0f1158b4b27739b9c643e719e"
+      "sha256": "ab2112af8cb49a102336cd28693320e7b4832023006fe033fe834df25e9b3b3a"
     },
     {
       "source": "payload/AssetSource.php",
       "target": "app/Addons/GmodToolkit/AssetSource.php",
-      "sha256": "baa1015f6c6b97328519ad35e7aa9ba4ee37e3dbf1d46c619e992ab1aa15b460"
+      "sha256": "39d84ca60f74e49e25a2103d6d9719e61b5daf136b31e8565e700883998c5cf5"
     },
     {
       "source": "payload/BackdoorScanner.php",
       "target": "app/Addons/GmodToolkit/BackdoorScanner.php",
-      "sha256": "b434d1668dc17d1e792b04b859109c75be955579555c18d43cf707cb25158c93"
+      "sha256": "e3ae791bd040cdfb451a04fc911350f47cd1f2ed44be26931085b5aeb9db6994"
     },
     {
       "source": "payload/DownloadController.php",
       "target": "app/Addons/GmodToolkit/DownloadController.php",
-      "sha256": "18937f92bc00f176a1fda1fcbb612d006d498a00d77ec0402f4532d05a8867cd"
+      "sha256": "e9a7fa1569c9009dd0c4db6a33fdae3fc45d95fdf6e8a3809fea0a0f437a649e"
     },
     {
       "source": "payload/Enabled.php",
       "target": "app/Addons/GmodToolkit/Enabled.php",
-      "sha256": "476bd9c7fc6f702c86491672a8d5a0d88ba861aed25e47f0822392bb999f6d70"
+      "sha256": "6f8ca2273a99f55409e6805ec3e6c869309d14ec1b047c7bd8fe7142cf29ab57"
     },
     {
       "source": "payload/Fastdl.php",
       "target": "app/Addons/GmodToolkit/Fastdl.php",
-      "sha256": "fe014a2161bbf3a476833e287e99293835735c5baae2bb872aaa03ff9849ee96"
+      "sha256": "dc102d6456b192639e6b83cc1d3f883f53f675b4a0ffb5ff6b020a9e5569e324"
     },
     {
       "source": "payload/FastdlContainer.tsx",
       "target": "resources/scripts/components/server/gmodToolkit/FastdlContainer.tsx",
-      "sha256": "e6a58d6c1481b63c3efe42518d4d50a1a1438b23c4f1e18f34ff6f824bd8ca3e"
+      "sha256": "ec8e341a397065f8c14567ec2802fb106fa12b71fbb4f7809dea53b03d150c26"
     },
     {
       "source": "payload/GmodToolkitContainer.tsx",
@@ -135,7 +135,7 @@
     {
       "source": "payload/compress.py",
       "target": "app/Addons/GmodToolkit/compress.py",
-      "sha256": "559e421287a49adaf7d1c173b0d4b11d4ff351727124ef49898ef775fc3c392e"
+      "sha256": "7cd7bc8c2fdf21639233a7e9464b8592a00de7a22a31fbb42dbede0913259ba6"
     },
     {
       "source": "payload/cover.jpg",
@@ -143,9 +143,14 @@
       "sha256": "f412ab06bce45aadcb57486720e73963a05f703e1187156c0ef6a9e0782d97d6"
     },
     {
+      "source": "payload/fastdl-status.blade.php",
+      "target": "resources/views/addons/gmod_toolkit/fastdl-status.blade.php",
+      "sha256": "23ac2d492a5784e569799c128a31c1a560e7cdf62e2a68fff7aef44b9a835025"
+    },
+    {
       "source": "payload/package.py",
       "target": "app/Addons/GmodToolkit/package.py",
-      "sha256": "323ae0f85a87d23895915afb1c6c7fa6e390f681838a7d5fc3586c97b597a7d1"
+      "sha256": "d727eb872a9c751fe75108d6ba67633029dbd718e1773796ea0eddd211785dde"
     },
     {
       "source": "payload/scan.py",
@@ -156,6 +161,11 @@
       "source": "payload/settings.blade.php",
       "target": "resources/views/addons/gmod_toolkit/settings.blade.php",
       "sha256": "79e75e6f1e6aa539922c6d138a6491155b65bfc29b58d3e9a60aaea842b379ef"
+    },
+    {
+      "source": "payload/unpack.py",
+      "target": "app/Addons/GmodToolkit/unpack.py",
+      "sha256": "4146cbe950d1bb8417c1d7a7f56f147e2b7002317e3a50333e80bc8351250828"
     }
   ],
   "patches": [
@@ -184,7 +194,7 @@
       "find": "patches/public-fastdl-find.txt",
       "replace": "patches/public-fastdl-replace.txt",
       "beforeSha256": "d5063398615443c750dbf573595b372a238f706dc861d759778a8c9bbe9656c0",
-      "afterSha256": "178673be97bb56f706cc89a80fb23c894327fec9618e87f868ce6bab5cd2591f"
+      "afterSha256": "46eed5760d68b12007889497d746f901351fd74cc81b45b4ab5eba4799fe0765"
     }
   ],
   "extensions": {

@@ -12,7 +12,7 @@ use Symfony\Component\Process\Process;
 
 class BackdoorScanner
 {
-    public const VERSION = '1.6.0';
+    public const VERSION = '1.7.0';
     public const RULES = '2026.11.07.3';
     public const TEXT_BUDGET = 536870912;
     public const ARCHIVE_BUDGET = 4294967296;

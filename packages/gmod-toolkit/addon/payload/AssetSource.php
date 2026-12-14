@@ -11,18 +11,24 @@ class AssetSource
 {
     public const ROOT = '/fastdl';
 
+    private ?float $deadline = null;
+
     public function __construct(private DaemonFileRepository $files) {}
 
     private function rows(Server $server, string $path): array
     {
+        $timeout = min(5.0, ($this->deadline ?? (microtime(true) + 5)) - microtime(true));
+        if ($timeout < 0.1) { throw new RuntimeException('Asset inspection exceeded its time limit.'); }
         $response = $this->files->setServer($server)->getHttpClient()->get('/api/servers/' . $server->uuid . '/files/list-directory', [
-            'query' => ['directory' => $path], 'stream' => true, 'timeout' => 5, 'read_timeout' => 5,
+            'query' => ['directory' => $path], 'stream' => true, 'timeout' => $timeout, 'read_timeout' => $timeout,
         ]);
         $bytes = ''; $body = $response->getBody();
-        while (!$body->eof()) {
-            $bytes .= $body->read(65536);
-            if (strlen($bytes) > 4194304) { throw new RuntimeException('Asset directory listing exceeds the limit.'); }
-        }
+        try {
+            while (!$body->eof()) {
+                $bytes .= $body->read(65536);
+                if (strlen($bytes) > 4194304 || ($this->deadline !== null && microtime(true) > $this->deadline)) { throw new RuntimeException('Asset directory listing exceeds the size/time limit.'); }
+            }
+        } finally { $body->close(); }
         $rows = json_decode($bytes, true, 16, JSON_THROW_ON_ERROR);
         if (!is_array($rows) || !array_is_list($rows) || count($rows) > 10000) { throw new RuntimeException('Invalid or oversized asset directory.'); }
         return $rows;
@@ -77,18 +83,27 @@ class AssetSource
 
     public function copy(Server $server, string $relative, array $expected, string $target): array
     {
-        if (!AssetPolicy::path($relative)) { throw new RuntimeException('Forbidden asset path.'); }
+        $this->deadline = microtime(true) + 50;
+        try { return $this->copyAsset($server, $relative, $expected, $target); }
+        finally { $this->deadline = null; }
+    }
+
+    private function copyAsset(Server $server, string $relative, array $expected, string $target): array
+    {
+        if (AssetPolicy::upload($relative) === null || !is_int($expected['bytes']) || $expected['bytes'] < 0 || $expected['bytes'] > AssetPolicy::MAX_FILE) { throw new RuntimeException('Forbidden asset path.'); }
         $rows = $this->listing($server, dirname($relative)); $found = null;
         foreach ($rows as $row) { if (($row['name'] ?? '') === basename($relative)) { $found = $row; break; } }
         if (!$found || !AssetPolicy::ordinary($found) || ($found['size'] ?? -1) !== $expected['bytes']
             || ($found['modified'] ?? null) !== $expected['modified']) { throw new RuntimeException('An asset changed during preview. Preview again.'); }
+        $remaining = min(45.0, $this->deadline - microtime(true));
+        if ($remaining < 0.1) { throw new RuntimeException('Asset transfer exceeded its time limit.'); }
         $response = $this->files->setServer($server)->getHttpClient()->get('/api/servers/' . $server->uuid . '/files/contents', [
-            'query' => ['file' => self::ROOT . '/' . $relative], 'stream' => true, 'timeout' => 15, 'read_timeout' => 15,
+            'query' => ['file' => self::ROOT . '/' . $relative], 'stream' => true, 'timeout' => $remaining, 'read_timeout' => min(10.0, $remaining),
         ]);
         $fd = fopen($target, 'xb');
         if (!$fd) { throw new RuntimeException('Cannot write private asset snapshot.'); }
         chmod($target, 0600);
-        $hash = hash_init('sha256'); $bytes = 0; $deadline = microtime(true) + 15;
+        $hash = hash_init('sha256'); $bytes = 0; $deadline = $this->deadline;
         try {
             $body = $response->getBody();
             while (!$body->eof()) {
@@ -100,7 +115,7 @@ class AssetSource
                 if (fwrite($fd, $chunk) !== strlen($chunk)) { throw new RuntimeException('Asset snapshot write failed.'); }
             }
             if ($bytes !== $expected['bytes']) { throw new RuntimeException('Asset changed during transfer.'); }
-        } finally { fclose($fd); }
+        } finally { fclose($fd); $body->close(); }
         $rows = $this->listing($server, dirname($relative)); $after = null;
         foreach ($rows as $row) { if (($row['name'] ?? '') === basename($relative)) { $after = $row; break; } }
         if (!$after || !AssetPolicy::ordinary($after) || $after['size'] !== $found['size'] || ($after['modified'] ?? null) !== ($found['modified'] ?? null)) {
