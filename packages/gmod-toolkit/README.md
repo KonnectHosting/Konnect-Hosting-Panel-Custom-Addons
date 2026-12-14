@@ -1,12 +1,12 @@
-# GMod Toolkit 1.7.0
+# GMod Toolkit 1.7.1
 
 A single Panel addon: install through the existing Addon Manager dialog, then
 use the separate FastDL, Workshop and Backdoor Scanner server pages. It needs **no node changes or companion
 installation**. GMod eggs are recognized automatically. The manager's native
 frontend build and existing Wings/queue integrations do the work.
 
-Version 1.7.0 accepts existing `.bsp.bz2` and other approved precompressed game
-assets. The limit is **500 MiB per uploaded and expanded asset**, with a 2 GiB
+Version 1.7.1 accepts existing `.bsp.bz2` and other approved precompressed game
+assets. The limit is **2 GiB per uploaded and expanded asset**, with a 2 GiB
 publication budget. Bzip2 streams are validated before preview, reused without
 double compression, and expanded into private raw fallbacks for clients and
 Workshop exports. Invalid files cannot replace a working publication. The base
@@ -16,11 +16,11 @@ create a fresh preview after updating.
 
 ## Install through the Panel
 
-For version 1.7.0, paste this pinned URL into **Addon Manager → Install addon → GitHub package URL**,
+For version 1.7.1, paste this pinned URL into **Addon Manager → Install addon → GitHub package URL**,
 or use the installed GMod Toolkit entry's **Update** action. Use the pinned addon-only package:
 
 ```text
-https://github.com/KonnectHosting/Konnect-Hosting-Panel-Custom-Addons/tree/0f61b604fdb0ce504d8ba70176b719b0ae543475
+https://github.com/KonnectHosting/Konnect-Hosting-Panel-Custom-Addons/tree/c8344b374135616298fdc8cb314709235abd3c38
 ```
 
 This immutable publication contains only the deployable addon at its root.
@@ -28,7 +28,7 @@ The development source remains in packages/gmod-toolkit/addon on the PR branch.
 Wait for the manager to finish activation. No files need copying into /root,
 no SSH commands need running, and no node provisioning step follows install.
 
-The optional downloadable SDK archive is `dist/gmod-toolkit-1.7.0.zip` with its
+The optional downloadable SDK archive is `dist/gmod-toolkit-1.7.1.zip` with its
 `.sha256` sidecar. It contains manifest.json at its root. The manager dialog uses
 the **package URL above**, rather than a GitHub blob/raw ZIP URL. Updates
 use **GMod Toolkit → Update**, the same addon ID `gmod.toolkit` and this version's immutable package URL.
@@ -212,8 +212,8 @@ absent output filename:
 ```sh
 python3 packages/gmod-toolkit/tools/manifest.py
 php addon-manager/sdk/bin/addon.php export packages/gmod-toolkit/addon \
-  --output=packages/gmod-toolkit/dist/gmod-toolkit-1.7.0.zip
-(cd packages/gmod-toolkit/dist && sha256sum -c gmod-toolkit-1.7.0.zip.sha256)
+  --output=packages/gmod-toolkit/dist/gmod-toolkit-1.7.1.zip
+(cd packages/gmod-toolkit/dist && sha256sum -c gmod-toolkit-1.7.1.zip.sha256)
 ```
 
 The original deployed probe is covered by an executable regression (a full Git

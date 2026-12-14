@@ -1,4 +1,4 @@
-# GMod Toolkit 1.7.0
+# GMod Toolkit 1.7.1
 
 One self-contained addon for Addon Manager 2.0.1, Panel 1.15.1 and PHP 8.2/8.3.
 Install the public package-folder URL in the manager's Install addon dialog.
@@ -189,7 +189,7 @@ Private state is retained in `storage/app/gmod-toolkit` on disable/delete.
 Removing the addon reconstructs its routes/frontend through the manager; no
 separate service remains. Re-enabling may resume retained valid publications.
 Existing queue/status polling and queue retries provide recovery; duplicate/stale queue steps
-are ignored. Each step handles one directory or one asset. Limits: 500 MiB per uploaded file and per expanded asset,
+are ignored. Each step handles one directory or one asset. Limits: 2 GiB per uploaded file and per expanded asset,
 2 GiB total uploaded and 2 GiB expanded assets per server, 5000 files, 20,000 inspected entries, 4 MiB directory responses,
 one hour per preparation/publication, and 15 minutes to approve a finished
 preview. A 1 GiB free-space reserve protects the Panel. Transfer and bzip2 validation are separate queue steps, each below the existing

@@ -500,7 +500,7 @@ const server = http.createServer(async (request, response) => {
             ),
             '/server/demo/files#/fastdl'
         );
-        assert(await evaluate('document.body.textContent.includes("500 MiB per uploaded and expanded file")'));
+        assert(await evaluate('document.body.textContent.includes("2 GiB per uploaded and expanded file")'));
         assert(await evaluate('document.body.textContent.includes("maps/rp_example.bsp.bz2 is supported")'));
         state.emptyPreview = true;
         await click('Preview uploaded assets');
@@ -510,7 +510,7 @@ const server = http.createServer(async (request, response) => {
                 '[...document.querySelectorAll("button")].find(e=>e.textContent.trim()==="Publish FastDL downloads").disabled'
             )
         );
-        results.push('compressed-asset instructions, 500 MiB limit and empty-preview publication blocked');
+        results.push('compressed-asset instructions, 2 GiB limit and empty-preview publication blocked');
         state.emptyPreview = false;
         await click('Refresh asset preview');
         await waitFor(

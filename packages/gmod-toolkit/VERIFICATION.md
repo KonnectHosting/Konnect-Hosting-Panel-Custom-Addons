@@ -1,4 +1,4 @@
-# GMod Toolkit 1.7.0 verification
+# GMod Toolkit 1.7.1 verification
 
 Contract: Addon Manager 2.0.1 source `5a899b28aa80b08f3ab8a5cbae3e5315cc5c2563`,
 Panel 1.15.1; PHP 8.3.37 with real locked Laravel dependencies, Debian 12/Python
@@ -9,14 +9,14 @@ fixtures are synthetic. No production Panel, node or Proxmox host was modified.
 
 - Four compression regressions check real bzip2 streams and hashes, malformed/
   truncated/CRC-invalid/trailing/multiple streams, symlinks, oversized compressed
-  inputs, a real 500 MiB raw compression/expansion boundary and 500 MiB plus one
+  inputs, a real 2 GiB raw compression/expansion boundary and 2 GiB plus one
   byte rejection. The large fixture uses repeated/sparse bytes; this is a limit
   check, not representative real-map throughput.
 - New Panel tests retain the strict inner-path allowlist for `.bz2` uploads,
   preserve original compressed bytes without double compression, serve raw
   fallbacks, export canonical raw GMA members, reject duplicate source paths and
   empty publications, and retain working downloads after failures. Metadata at
-  500 MiB passes discovery and one byte above fails before transfer. Anonymous
+  2 GiB passes discovery and one byte above fails before transfer. Anonymous
   HTTP requests to the base URL, with and without trailing slash, render status;
   an individual `.bsp.bz2` returns a download. Empty legacy publications show
   guidance, and revoked/invalid tokens remain unavailable.
@@ -50,7 +50,7 @@ fixtures are synthetic. No production Panel, node or Proxmox host was modified.
   mobile overflow, read-only controls, scanner progress/findings/filtering,
   remembered reports, explicit archive selection, specific folder scanning,
   Cancel and Disable/Enable. New checks cover compressed-upload guidance, the
-  500 MiB limit, disabled empty-publication controls, base status and test-file
+  2 GiB limit, disabled empty-publication controls, base status and test-file
   links after publication. Opening/refreshing scanner status does not start a
   scan. The actual native shared Websocket class sends four power messages to a
   recording socket adapter without scanner or HTTP interception. No real node
@@ -58,7 +58,7 @@ fixtures are synthetic. No production Panel, node or Proxmox host was modified.
 - Stock frontend TypeScript, addon ESLint and production webpack build pass.
   A full Arix frontend build is not claimed: the repository root dependencies
   omit its matched theme dependencies. Source lifecycle checks cover all variants.
-- SDK lifecycle tests install the actual 1.6.0 addon-only GitHub-shaped archive,
+- SDK lifecycle tests install the actual 1.7.0 addon-only GitHub-shaped archive,
   then update to 1.6.0 on stock Panel, Arix 2.1.3 and Arix Pack 2.0.2 fixtures.
   They verify byte-for-byte restoration of the native power repository,
   WebsocketController and shared Websocket.ts; obsolete guard/bridge files and
@@ -99,12 +99,12 @@ automatic quarantine, game-side scanner or node service.
 
 ## Publication
 
-Addon-only root commit: `0f61b604fdb0ce504d8ba70176b719b0ae543475`. Anonymous GitHub codeload
+Addon-only root commit: `c8344b374135616298fdc8cb314709235abd3c38`. Anonymous GitHub codeload
 download and matching SDK import succeeded for the public archive and SDK ZIP.
 Their deployable bytes match the source addon subtree.
 
 SDK ZIP SHA-256:
 
 ```text
-6d2350e674bf0d73b14b2f04d597cdebba5c0cfc3a0c065f6d2f9d868aa554c9
+e8ebc1f5bbbd3e9f4c0605f47bbe220c1ee27c7845d5c5f178f38708db53faef
 ```

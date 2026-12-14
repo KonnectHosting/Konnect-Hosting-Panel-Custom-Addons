@@ -10,7 +10,7 @@ import tempfile
 import unittest
 
 PAYLOAD = Path(__file__).resolve().parents[1] / 'addon/payload'
-LIMIT = 500 * 1024 * 1024
+LIMIT = 2 * 1024 ** 3
 
 
 class BzipAssets(unittest.TestCase):
@@ -35,7 +35,7 @@ class BzipAssets(unittest.TestCase):
         for invalid in [b'', b'not bzip2', data[:-1], data + b'trailing', data + data, data[:12] + b'bad crc' + data[19:]]:
             self.helper(invalid, False)
 
-    def test_500_mib_boundary_for_raw_compression_and_expanded_validation(self):
+    def test_2_gib_boundary_for_raw_compression_and_expanded_validation(self):
         with tempfile.TemporaryDirectory() as directory:
             source, compressed, expanded = [Path(directory) / name for name in ['raw', 'compressed', 'expanded']]
             with source.open('wb') as stream:
@@ -52,7 +52,7 @@ class BzipAssets(unittest.TestCase):
             compressor = bz2.BZ2Compressor(1)
             with oversized.open('wb') as output:
                 chunk = bytes(1024 * 1024)
-                for _ in range(500): output.write(compressor.compress(chunk))
+                for _ in range(LIMIT // len(chunk)): output.write(compressor.compress(chunk))
                 output.write(compressor.compress(b'x')); output.write(compressor.flush())
             expanded.unlink()
             process = subprocess.run(['/usr/bin/python3', '-I', str(PAYLOAD / 'unpack.py'), str(oversized), str(expanded)], capture_output=True, timeout=56)

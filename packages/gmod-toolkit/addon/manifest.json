@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "gmod.toolkit",
   "name": "GMod Toolkit",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "Workshop, Panel-hosted FastDL and private static backdoor scans using existing Wings and queue services.",
   "compatibility": {
     "manager": "=2.0.1",
@@ -35,7 +35,7 @@
     {
       "source": "payload/AssetPolicy.php",
       "target": "app/Addons/GmodToolkit/AssetPolicy.php",
-      "sha256": "ab2112af8cb49a102336cd28693320e7b4832023006fe033fe834df25e9b3b3a"
+      "sha256": "0b6f88a7a33a94c769067775badae9dd5b6fea28d7d8bd815b607563d0bbef5e"
     },
     {
       "source": "payload/AssetSource.php",
@@ -45,7 +45,7 @@
     {
       "source": "payload/BackdoorScanner.php",
       "target": "app/Addons/GmodToolkit/BackdoorScanner.php",
-      "sha256": "e3ae791bd040cdfb451a04fc911350f47cd1f2ed44be26931085b5aeb9db6994"
+      "sha256": "7daff3be5101531025e29bfd4fff4839f31e46c2fbe8a26707ffe836f9c4b75b"
     },
     {
       "source": "payload/DownloadController.php",
@@ -55,17 +55,17 @@
     {
       "source": "payload/Enabled.php",
       "target": "app/Addons/GmodToolkit/Enabled.php",
-      "sha256": "6f8ca2273a99f55409e6805ec3e6c869309d14ec1b047c7bd8fe7142cf29ab57"
+      "sha256": "6d13da2b2d0a3a34b45947cc2d1323fd56a2a3ec5348146000d9f362a6b57729"
     },
     {
       "source": "payload/Fastdl.php",
       "target": "app/Addons/GmodToolkit/Fastdl.php",
-      "sha256": "dc102d6456b192639e6b83cc1d3f883f53f675b4a0ffb5ff6b020a9e5569e324"
+      "sha256": "c8ae7d15b32e86a3ac8cffe2a6dde8e852c6981c1c7b74c1db87ebff6cc507f9"
     },
     {
       "source": "payload/FastdlContainer.tsx",
       "target": "resources/scripts/components/server/gmodToolkit/FastdlContainer.tsx",
-      "sha256": "ec8e341a397065f8c14567ec2802fb106fa12b71fbb4f7809dea53b03d150c26"
+      "sha256": "4ef5e322cfd46c23ed50a3bfde30fb9af2b3121c85d66e29c0542fdf52f85c45"
     },
     {
       "source": "payload/GmodToolkitContainer.tsx",
@@ -135,7 +135,7 @@
     {
       "source": "payload/compress.py",
       "target": "app/Addons/GmodToolkit/compress.py",
-      "sha256": "7cd7bc8c2fdf21639233a7e9464b8592a00de7a22a31fbb42dbede0913259ba6"
+      "sha256": "e545adca8c0961b8c31b34f37a4f8767d948e045b8c863b4c8d4a85a5fc99053"
     },
     {
       "source": "payload/cover.jpg",
@@ -150,7 +150,7 @@
     {
       "source": "payload/package.py",
       "target": "app/Addons/GmodToolkit/package.py",
-      "sha256": "d727eb872a9c751fe75108d6ba67633029dbd718e1773796ea0eddd211785dde"
+      "sha256": "99d0e936fe0b2fceb3d6ddbbd740bcdec8c97065a04f572bf7300c689c9230ee"
     },
     {
       "source": "payload/scan.py",
@@ -165,7 +165,7 @@
     {
       "source": "payload/unpack.py",
       "target": "app/Addons/GmodToolkit/unpack.py",
-      "sha256": "4146cbe950d1bb8417c1d7a7f56f147e2b7002317e3a50333e80bc8351250828"
+      "sha256": "e5c323f56c8bec84e18c92c2964c4bb1e776574b1b959da4656a99d76028394e"
     }
   ],
   "patches": [

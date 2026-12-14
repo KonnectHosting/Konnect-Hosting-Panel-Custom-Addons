@@ -14,7 +14,7 @@ use Symfony\Component\Process\Process;
 
 class Fastdl
 {
-    public const VERSION = '1.7.0';
+    public const VERSION = '1.7.1';
     private Closure $enqueue;
 
     public function __construct(private State $state, private AssetSource $source, private Access $access, ?Closure $enqueue = null)
@@ -238,7 +238,7 @@ class Fastdl
             } elseif (AssetPolicy::ordinary($row) && AssetPolicy::upload($relative) !== null) {
                 $size = $row['size'] ?? -1;
                 if (!is_int($size) || $size < 0 || $size > AssetPolicy::MAX_FILE || ($job['sourceBytes'] ?? $job['bytes']) + $size > AssetPolicy::MAX_TOTAL || count($job['entries']) >= AssetPolicy::MAX_FILES) {
-                    throw new RuntimeException('FastDL quota exceeded: 500 MiB/file, 2 GiB/server, 5000 files.');
+                    throw new RuntimeException('FastDL quota exceeded: 2 GiB/file, 2 GiB/server, 5000 files.');
                 }
                 $logical = AssetPolicy::upload($relative);
                 if (isset($job['targets'][$logical])) { throw new RuntimeException('Duplicate asset: keep either ' . $logical . ' or its .bz2 copy in /fastdl, then preview again.'); }
@@ -294,7 +294,7 @@ class Fastdl
         if (is_file($partial)) { unlink($partial); }
         $process = new Process(['/usr/bin/python3', '-I', __DIR__ . '/unpack.py', $source, $partial]);
         $process->setTimeout(52); $process->run();
-        if (!$process->isSuccessful() || strlen($process->getOutput()) > 4096) { throw new RuntimeException('Invalid .bz2 asset, expanded file exceeds 500 MiB, or validation timed out. The previous publication is retained.'); }
+        if (!$process->isSuccessful() || strlen($process->getOutput()) > 4096) { throw new RuntimeException('Invalid .bz2 asset, expanded file exceeds 2 GiB, or validation timed out. The previous publication is retained.'); }
         $result = json_decode($process->getOutput(), true, 8, JSON_THROW_ON_ERROR);
         if ($result['compressedSha256'] !== $pending['compressed']['sha256'] || $result['compressedBytes'] !== $pending['compressed']['bytes']) { throw new RuntimeException('Private compressed snapshot changed. Preview again.'); }
         rename($partial, $this->state->object($job['snapshot'], $object));

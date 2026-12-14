@@ -11,7 +11,7 @@ function bzipFixture(string $raw): string {
 test('compressed asset uploads retain the strict inner-path allowlist', function () {
     foreach(['maps/rp_nova_casino.bsp.bz2','materials/test.vtf.bz2','models/test.dx90.vtx.bz2','sound/test.wav.bz2'] as $path){same(substr($path,0,-4),\Pterodactyl\Addons\GmodToolkit\AssetPolicy::upload($path));}
     foreach(['lua/backdoor.lua.bz2','cfg/server.cfg.bz2','addons/content.gma.bz2','maps/private.bsp.bz2','maps/test.bsp.bz2.bz2','maps/../secret.bsp.bz2','maps/test.zip.bz2'] as $path){same(null,\Pterodactyl\Addons\GmodToolkit\AssetPolicy::upload($path));}
-    same(500*1024*1024,\Pterodactyl\Addons\GmodToolkit\AssetPolicy::MAX_FILE);
+    same(2*1024**3,\Pterodactyl\Addons\GmodToolkit\AssetPolicy::MAX_FILE);
 });
 
 test('precompressed map publishes its exact bzip2 bytes and a canonical raw fallback without double compression', function () use ($server) {
@@ -39,15 +39,15 @@ test('invalid compressed streams, conflicting source paths and empty previews ca
     same('VBSP map',file_get_contents($engine->download($token,'maps/test.bsp')['path']));
 });
 
-test('500 MiB source metadata is accepted and one byte over the cap is rejected before transfer', function () use ($server,$owner) {
-    foreach([524288000,524288001] as $size){
+test('2 GiB source metadata is accepted and one byte over the cap is rejected before transfer', function () use ($server,$owner) {
+    foreach([2147483648,2147483649] as $size){
         [$state,$unused,$queue,$engine,$drain]=fastdlFixture();
         $source=new class extends MemoryAssets { public int $declared=0;public function listing(\Pterodactyl\Models\Server $server,string $relative):array{$rows=parent::listing($server,$relative);foreach($rows as &$row){if($row['name']==='large.bsp'){$row['size']=$this->declared;}}return $rows;}};
         $source->files=['maps/large.bsp'=>'x'];$source->declared=$size;(new ReflectionProperty($engine,'source'))->setValue($engine,$source);
         $engine->preview($server,42);
         for($i=0;$i<2;++$i){$payload=$queue[0];$queue->offsetUnset(0);$queue->exchangeArray(array_values($queue->getArrayCopy()));$engine->step($server,$owner,$payload);}
-        $job=$state->read('fastdl-server-'.$server->uuid)['job'];same($size===524288000?'running':'failed',$job['status']);same(0,$source->copies);
-        if($size===524288000){same($size,$job['entries']['maps/large.bsp']['bytes']);}
+        $job=$state->read('fastdl-server-'.$server->uuid)['job'];same($size===2147483648?'running':'failed',$job['status']);same(0,$source->copies);
+        if($size===2147483648){same($size,$job['entries']['maps/large.bsp']['bytes']);}
     }
 });
 

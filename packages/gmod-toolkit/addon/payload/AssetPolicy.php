@@ -10,7 +10,7 @@ final class AssetPolicy
         'models' => ['mdl', 'vvd', 'vtx', 'phy', 'ani'], 'sound' => ['wav', 'mp3', 'ogg'],
         'particles' => ['pcf'], 'resource' => ['ttf', 'otf'],
     ];
-    public const MAX_FILE = 524288000;
+    public const MAX_FILE = 2147483648;
     public const MAX_TOTAL = 2147483648;
     public const MAX_FILES = 5000;
 

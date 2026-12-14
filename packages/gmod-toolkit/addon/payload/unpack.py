@@ -11,7 +11,7 @@ import signal
 import stat
 import sys
 
-LIMIT = 500 * 1024 * 1024
+LIMIT = 2 * 1024 ** 3
 resource.setrlimit(resource.RLIMIT_CPU, (48, 48))
 resource.setrlimit(resource.RLIMIT_AS, (128 * 1024 * 1024, 128 * 1024 * 1024))
 resource.setrlimit(resource.RLIMIT_FSIZE, (LIMIT, LIMIT))
@@ -35,7 +35,7 @@ with os.fdopen(fd, 'rb') as stream:
             raw = decoder.decompress(chunk, max_length=min(1048576, LIMIT + 1 - raw_bytes))
             raw_bytes += len(raw)
             if raw_bytes > LIMIT:
-                raise ValueError('Expanded asset exceeds 500 MiB')
+                raise ValueError('Expanded asset exceeds 2 GiB')
             raw_hash.update(raw); target.write(raw)
         if decoder.unused_data or stream.read(1):
             raise ValueError('Trailing data or multiple streams are not supported')

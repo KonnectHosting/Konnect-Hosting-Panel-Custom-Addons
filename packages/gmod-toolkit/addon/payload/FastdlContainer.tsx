@@ -130,7 +130,7 @@ export default () => {
                     <p className={'mt-3'}>
                         Upload raw assets or precompressed asset.bz2 files using Files or SFTP. For example,
                         maps/rp_example.bsp.bz2 is supported. Raw files are compressed automatically; valid .bz2 uploads
-                        are reused. Limits: 5000 assets, 2 GiB total, 500 MiB per uploaded and expanded file. Lua,
+                        are reused. Limits: 5000 assets, 2 GiB total, 2 GiB per uploaded and expanded file. Lua,
                         configs, secrets, addon archives and symbolic links are excluded even when compressed. Keep one
                         raw or .bz2 copy of each asset.
                     </p>
@@ -211,7 +211,7 @@ export default () => {
                             <p className={'text-sm text-neutral-300 mt-3'}>
                                 No supported assets were found. Upload maps/example.bsp or maps/example.bsp.bz2 inside
                                 /home/container/fastdl/, then refresh this preview. Each uploaded and expanded file must
-                                be at most 500 MiB.
+                                be at most 2 GiB.
                             </p>
                         )}
                         <details className={'mt-4 text-sm'}>
