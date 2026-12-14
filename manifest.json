@@ -1,0 +1,250 @@
+{
+  "manifestVersion": 1,
+  "id": "gmod.toolkit",
+  "name": "GMod Toolkit",
+  "version": "1.7.1",
+  "description": "Workshop, Panel-hosted FastDL and private static backdoor scans using existing Wings and queue services.",
+  "compatibility": {
+    "manager": "=2.0.1",
+    "php": ">=8.2 <9.0",
+    "panel": "=1.15.1"
+  },
+  "dependencies": [],
+  "incompatible": [],
+  "files": [
+    {
+      "source": "payload/Access.php",
+      "target": "app/Addons/GmodToolkit/Access.php",
+      "sha256": "95141689899bb906d88b12640e269a0cdc08162ca55be8318ebb751ef615635e"
+    },
+    {
+      "source": "payload/AddonBuilder.tsx",
+      "target": "resources/scripts/components/server/gmodToolkit/AddonBuilder.tsx",
+      "sha256": "8c135ee66973994f887798489f494d83fdf0b4bc6fa580618f52cb487743b852"
+    },
+    {
+      "source": "payload/AddonPackage.php",
+      "target": "app/Addons/GmodToolkit/AddonPackage.php",
+      "sha256": "a3b504fb63284c0dda29dab302931d3b307fdc1df07535f55310a7d6215a2b05"
+    },
+    {
+      "source": "payload/AdminController.php",
+      "target": "app/Addons/GmodToolkit/AdminController.php",
+      "sha256": "c92cf0af141e512d33e3d1f0acc604d02cd57a48277eec79131b889e4617dc0a"
+    },
+    {
+      "source": "payload/AssetPolicy.php",
+      "target": "app/Addons/GmodToolkit/AssetPolicy.php",
+      "sha256": "0b6f88a7a33a94c769067775badae9dd5b6fea28d7d8bd815b607563d0bbef5e"
+    },
+    {
+      "source": "payload/AssetSource.php",
+      "target": "app/Addons/GmodToolkit/AssetSource.php",
+      "sha256": "39d84ca60f74e49e25a2103d6d9719e61b5daf136b31e8565e700883998c5cf5"
+    },
+    {
+      "source": "payload/BackdoorScanner.php",
+      "target": "app/Addons/GmodToolkit/BackdoorScanner.php",
+      "sha256": "7daff3be5101531025e29bfd4fff4839f31e46c2fbe8a26707ffe836f9c4b75b"
+    },
+    {
+      "source": "payload/DownloadController.php",
+      "target": "app/Addons/GmodToolkit/DownloadController.php",
+      "sha256": "e9a7fa1569c9009dd0c4db6a33fdae3fc45d95fdf6e8a3809fea0a0f437a649e"
+    },
+    {
+      "source": "payload/Enabled.php",
+      "target": "app/Addons/GmodToolkit/Enabled.php",
+      "sha256": "6d13da2b2d0a3a34b45947cc2d1323fd56a2a3ec5348146000d9f362a6b57729"
+    },
+    {
+      "source": "payload/Fastdl.php",
+      "target": "app/Addons/GmodToolkit/Fastdl.php",
+      "sha256": "c8ae7d15b32e86a3ac8cffe2a6dde8e852c6981c1c7b74c1db87ebff6cc507f9"
+    },
+    {
+      "source": "payload/FastdlContainer.tsx",
+      "target": "resources/scripts/components/server/gmodToolkit/FastdlContainer.tsx",
+      "sha256": "4ef5e322cfd46c23ed50a3bfde30fb9af2b3121c85d66e29c0542fdf52f85c45"
+    },
+    {
+      "source": "payload/GmodToolkitContainer.tsx",
+      "target": "resources/scripts/components/server/gmodToolkit/GmodToolkitContainer.tsx",
+      "sha256": "5a5b245c6fd7c4ba818fbb303913df91987f8431a7132e1655b51a096eff8e97"
+    },
+    {
+      "source": "payload/ScanScope.php",
+      "target": "app/Addons/GmodToolkit/ScanScope.php",
+      "sha256": "95ef54d588386f02a4390f89baf6514a27db9542afe677892c01e329c6c34e1e"
+    },
+    {
+      "source": "payload/ScannerContainer.tsx",
+      "target": "resources/scripts/components/server/gmodToolkit/ScannerContainer.tsx",
+      "sha256": "37e75651e0f1843bee7c054ba1600cede70f9f76ba9c28f3ead0fede9cff17f4"
+    },
+    {
+      "source": "payload/ScannerController.php",
+      "target": "app/Addons/GmodToolkit/ScannerController.php",
+      "sha256": "705d78cfb02555bf03291e58f6bfe2086bb8cb7e3e09754f1fc6ff93da08a77b"
+    },
+    {
+      "source": "payload/ScannerSource.php",
+      "target": "app/Addons/GmodToolkit/ScannerSource.php",
+      "sha256": "92331b49abf5c62c48a2fd5bfd987ae0d54257abb6e2998c5147272f18f7ddce"
+    },
+    {
+      "source": "payload/State.php",
+      "target": "app/Addons/GmodToolkit/State.php",
+      "sha256": "6609102db84d898a302174bc7736f02b089b9d00f8a829dde0bfba317cc35f03"
+    },
+    {
+      "source": "payload/ToolkitController.php",
+      "target": "app/Addons/GmodToolkit/ToolkitController.php",
+      "sha256": "3bd257ee3d3556a410744ffaeee1f7a0004bbfa781170fa5e483977b87ab034a"
+    },
+    {
+      "source": "payload/ToolkitPage.tsx",
+      "target": "resources/scripts/components/server/gmodToolkit/ToolkitPage.tsx",
+      "sha256": "667ceeed270aed20f63a2b57cb62e9c8f7f4f8b8a0bdb7a6837e91795ca5cfd4"
+    },
+    {
+      "source": "payload/WingsFiles.php",
+      "target": "app/Addons/GmodToolkit/WingsFiles.php",
+      "sha256": "ddc99e75268c8f3a9f386e96a4437183a24f2e1f995fdea36a764af61bdbfbe2"
+    },
+    {
+      "source": "payload/Workshop.php",
+      "target": "app/Addons/GmodToolkit/Workshop.php",
+      "sha256": "d311ec352283f7fc37b1d410db4f6880f3baaa67e4a202d7f962018c24fee764"
+    },
+    {
+      "source": "payload/WorkshopCards.tsx",
+      "target": "resources/scripts/components/server/gmodToolkit/WorkshopCards.tsx",
+      "sha256": "ad05cb6727b4c1bf16b21a0e32bc7d561549824dd7ef26dd9fba6d0ded994eab"
+    },
+    {
+      "source": "payload/WorkshopContainer.tsx",
+      "target": "resources/scripts/components/server/gmodToolkit/WorkshopContainer.tsx",
+      "sha256": "0394e5e7c2c14a17f268be2f4d3f04ba573e5f0833433cff67e9fa43a00a6926"
+    },
+    {
+      "source": "payload/WorkshopView.php",
+      "target": "app/Addons/GmodToolkit/WorkshopView.php",
+      "sha256": "ac29d749bb8accf4b89bb0bc17e7c9ae9ba2a55b9e9c9e60814cc93730cb8602"
+    },
+    {
+      "source": "payload/compress.py",
+      "target": "app/Addons/GmodToolkit/compress.py",
+      "sha256": "e545adca8c0961b8c31b34f37a4f8767d948e045b8c863b4c8d4a85a5fc99053"
+    },
+    {
+      "source": "payload/cover.jpg",
+      "target": "app/Addons/GmodToolkit/cover.jpg",
+      "sha256": "f412ab06bce45aadcb57486720e73963a05f703e1187156c0ef6a9e0782d97d6"
+    },
+    {
+      "source": "payload/fastdl-status.blade.php",
+      "target": "resources/views/addons/gmod_toolkit/fastdl-status.blade.php",
+      "sha256": "23ac2d492a5784e569799c128a31c1a560e7cdf62e2a68fff7aef44b9a835025"
+    },
+    {
+      "source": "payload/package.py",
+      "target": "app/Addons/GmodToolkit/package.py",
+      "sha256": "99d0e936fe0b2fceb3d6ddbbd740bcdec8c97065a04f572bf7300c689c9230ee"
+    },
+    {
+      "source": "payload/scan.py",
+      "target": "app/Addons/GmodToolkit/scan.py",
+      "sha256": "ea0faa3182ae7d3206710d3d1e99dc8482c71610730d419f6588209a6d9d6c9c"
+    },
+    {
+      "source": "payload/settings.blade.php",
+      "target": "resources/views/addons/gmod_toolkit/settings.blade.php",
+      "sha256": "79e75e6f1e6aa539922c6d138a6491155b65bfc29b58d3e9a60aaea842b379ef"
+    },
+    {
+      "source": "payload/unpack.py",
+      "target": "app/Addons/GmodToolkit/unpack.py",
+      "sha256": "e5c323f56c8bec84e18c92c2964c4bb1e776574b1b959da4656a99d76028394e"
+    }
+  ],
+  "patches": [
+    {
+      "id": "client-api",
+      "target": "routes/api-client.php",
+      "owner": "baseline",
+      "find": "patches/client-api-find.txt",
+      "replace": "patches/client-api-replace.txt",
+      "beforeSha256": "238a0dad5ba3f468c66ad7841d40e6dba94f0f0c41804eed29f4d33bbc3c93bf",
+      "afterSha256": "5a407c12f7eb59948a56863886ec88bed8e76db87f5f0415273c18d1acd83e74"
+    },
+    {
+      "id": "server-tab",
+      "target": "resources/scripts/routers/routes.ts",
+      "owner": "baseline",
+      "find": "patches/server-tab-find.txt",
+      "replace": "patches/server-tab-replace.txt",
+      "beforeSha256": "a1f96cede3d386c5a9e2662e43f719f7b766ffed298f8fb5305fa78195dba6f6",
+      "afterSha256": "b7c942ac9b91ecf281226ec9d7bd276155acf7dbc0aac7045e0222c222b67cb5"
+    },
+    {
+      "id": "public-fastdl",
+      "target": "routes/base.php",
+      "owner": "baseline",
+      "find": "patches/public-fastdl-find.txt",
+      "replace": "patches/public-fastdl-replace.txt",
+      "beforeSha256": "d5063398615443c750dbf573595b372a238f706dc861d759778a8c9bbe9656c0",
+      "afterSha256": "46eed5760d68b12007889497d746f901351fd74cc81b45b4ab5eba4799fe0765"
+    }
+  ],
+  "extensions": {
+    "pages": [
+      {
+        "id": "settings-page",
+        "path": "settings",
+        "title": "GMod Toolkit",
+        "view": "addons.gmod_toolkit.settings",
+        "permission": "admin"
+      }
+    ],
+    "menus": [
+      {
+        "id": "settings-menu",
+        "label": "GMod Toolkit",
+        "page": "settings-page"
+      }
+    ],
+    "routes": [
+      {
+        "id": "settings-save",
+        "path": "settings/save",
+        "method": "POST",
+        "handler": "Pterodactyl\\Addons\\GmodToolkit\\AdminController@save",
+        "permission": "admin"
+      }
+    ],
+    "jobs": [
+      {
+        "id": "fastdl-step",
+        "handler": "Pterodactyl\\Addons\\GmodToolkit\\Fastdl@handle",
+        "permission": "system"
+      },
+      {
+        "id": "scanner-step",
+        "handler": "Pterodactyl\\Addons\\GmodToolkit\\BackdoorScanner@handle",
+        "permission": "system"
+      }
+    ]
+  },
+  "database": {
+    "dataPolicy": "preserve",
+    "migrations": []
+  },
+  "build": {
+    "mode": "panel",
+    "profile": "panel-v1",
+    "outputs": [
+      "public/assets"
+    ]
+  }
+}
